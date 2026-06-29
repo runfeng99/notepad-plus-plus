@@ -192,7 +192,7 @@ intptr_t CALLBACK HashFromFilesDlg::run_dlgProc(UINT message, WPARAM wParam, LPA
 								}
 
 								for (int i = 0; i < _ht; i++)
-									wsprintf(hashStr + i * 2, L"%02x", hash[i]);
+									swprintf(hashStr + i * 2, 3, L"%02x", hash[i]);
 
 								files2check += it;
 								files2check += L"\r\n";
@@ -395,7 +395,7 @@ void HashFromTextDlg::generateHash()
 			}
 
 			for (int i = 0; i < _ht; i++)
-				wsprintf(hashStr + i * 2, L"%02x", hash[i]);
+				swprintf(hashStr + i * 2, 3, L"%02x", hash[i]);
 
 			::SetDlgItemText(_hSelf, IDC_HASH_RESULT_FOMTEXT_EDIT, hashStr);
 		}
@@ -480,7 +480,7 @@ void HashFromTextDlg::generateHashPerLine()
 						}
 
 						for (int i = 0; i < _ht; i++)
-							sprintf(hashStr + i * 2, "%02x", hash[i]);
+							snprintf(hashStr + i * 2, 3, "%02x", hash[i]);
 
 						result += hashStr;
 						result += "\r\n";

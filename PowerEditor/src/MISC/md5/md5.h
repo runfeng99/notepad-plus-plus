@@ -327,7 +327,7 @@ public:
     int pos ;
 
     for ( pos = 0 ; pos < 16 ; pos++ )
-      sprintf( digestChars+(pos*2), "%02x", digestRaw[pos] ) ;
+      snprintf( digestChars+(pos*2), 3, "%02x", digestRaw[pos] ) ;
   }
 
 

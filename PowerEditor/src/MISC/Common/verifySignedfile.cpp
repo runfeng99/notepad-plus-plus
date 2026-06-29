@@ -92,7 +92,7 @@ bool SecurityGuard::checkSha256(const std::wstring& filePath, NppModule module2c
 
 	wchar_t sha2hashStr[65] = { '\0' };
 	for (size_t i = 0; i < 32; i++)
-		wsprintf(sha2hashStr + i * 2, L"%02x", sha2hash[i]);
+		swprintf(sha2hashStr + i * 2, 3, L"%02x", sha2hash[i]);
 
 	const std::vector<std::wstring>* moduleSha256 = nullptr;
 
@@ -173,7 +173,7 @@ bool SecurityGuard::verifySignedBinary(const std::wstring& filepath)
 		DWORD netstatus;
 		QOCINFO oci{};
 		oci.dwSize = sizeof(oci);
-		CONST wchar_t* msftTEXTest_site = L"http://www.msftncsi.com/ncsi.txt";
+		CONST wchar_t* msftTEXTest_site = L"https://www.msftconnecttest.com/connecttest.txt";
 		bool online = false;
 		online = (0 != IsNetworkAlive(&netstatus));
 		online = online && (GetLastError() == 0);

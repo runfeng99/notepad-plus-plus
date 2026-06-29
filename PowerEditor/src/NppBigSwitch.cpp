@@ -3456,7 +3456,7 @@ LRESULT Notepad_plus::process(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 		{
 			wstring langName = getLangDesc((LangType)wParam, true);
 			if (lParam)
-				lstrcpy((LPTSTR)lParam, langName.c_str());
+				lstrcpyn((LPTSTR)lParam, langName.c_str(), static_cast<int>(wParam));
 			return langName.length();
 		}
 
@@ -3464,7 +3464,7 @@ LRESULT Notepad_plus::process(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
 		{
 			wstring langDesc = getLangDesc((LangType)wParam, false);
 			if (lParam)
-				lstrcpy((LPTSTR)lParam, langDesc.c_str());
+				lstrcpyn((LPTSTR)lParam, langDesc.c_str(), static_cast<int>(wParam));
 			return langDesc.length();
 		}
 
