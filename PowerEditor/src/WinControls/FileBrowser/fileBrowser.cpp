@@ -886,24 +886,8 @@ void FileBrowser::popupMenuCmd(int cmdID)
 				}
 				else
 				{
-					static wchar_t psPath[512] = { L'\0' };
-					if (psPath[0] == L'\0')
-					{
-						const wchar_t* subkey = L"SOFTWARE\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell";
-						const wchar_t* valueName = L"Path";
-						HKEY hKey = nullptr;
-
-						LONG status = ::RegOpenKeyExW(HKEY_LOCAL_MACHINE, subkey, 0, KEY_READ, &hKey);
-
-						if (status != ERROR_SUCCESS) return; // key not found
-
-						DWORD bufSize = sizeof(psPath);
-
-						status = ::RegGetValueW(hKey, nullptr, valueName, RRF_RT_REG_SZ, nullptr, psPath, &bufSize);
-						::RegCloseKey(hKey);
-
-						if (status != ERROR_SUCCESS) return; // value not found
-					}
+					const wchar_t* psPath = getPowerShellPath();
+					if (!psPath) return;
 					Command powerShell(psPath);
 					powerShell.run(nullptr, path.c_str());
 				}

@@ -741,17 +741,7 @@ bool Notepad_plus::doSave(BufferID id, const wchar_t * filename, bool isCopy)
 
 					if (openInAdminModeRes == IDYES)
 					{
-						wchar_t nppFullPath[MAX_PATH]{};
-						::GetModuleFileName(NULL, nppFullPath, MAX_PATH);
-
-						wstring args = L"-multiInst";
-						size_t shellExecRes = (size_t)::ShellExecute(_pPublicInterface->getHSelf(), L"runas", nppFullPath, args.c_str(), L".", SW_SHOW);
-
-						// If the function succeeds, it returns a value greater than 32. If the function fails,
-						// it returns an error value that indicates the cause of the failure.
-						// https://msdn.microsoft.com/en-us/library/windows/desktop/bb762153%28v=vs.85%29.aspx
-
-						if (shellExecRes <= 32)
+						if (!launchNppAsAdmin(_pPublicInterface->getHSelf(), L"-multiInst"))
 						{
 							_nativeLangSpeaker.messageBox("OpenInAdminModeFailed",
 								_pPublicInterface->getHSelf(),
@@ -777,23 +767,13 @@ bool Notepad_plus::doSave(BufferID id, const wchar_t * filename, bool isCopy)
 
 					if (openInAdminModeRes == IDYES)
 					{
-						wchar_t nppFullPath[MAX_PATH]{};
-						::GetModuleFileName(NULL, nppFullPath, MAX_PATH);
-
-						//process the fileNamePath into LRF
 						wstring fileNamePath = buf->getFullPathName();
 
-						wstring args = L"-multiInst -nosession ";
-						args += L"\"";
+						wstring args = L"-multiInst -nosession \"";
 						args += fileNamePath;
 						args += L"\"";
-						size_t shellExecRes = (size_t)::ShellExecute(_pPublicInterface->getHSelf(), L"runas", nppFullPath, args.c_str(), L".", SW_SHOW);
 
-						// If the function succeeds, it returns a value greater than 32. If the function fails,
-						// it returns an error value that indicates the cause of the failure.
-						// https://msdn.microsoft.com/en-us/library/windows/desktop/bb762153%28v=vs.85%29.aspx
-
-						if (shellExecRes <= 32)
+						if (!launchNppAsAdmin(_pPublicInterface->getHSelf(), args.c_str()))
 						{
 							_nativeLangSpeaker.messageBox("OpenInAdminModeFailed",
 								_pPublicInterface->getHSelf(),

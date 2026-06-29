@@ -760,11 +760,7 @@ bool PluginsAdminDlg::updateList()
 
 bool PluginsAdminDlg::initAvailablePluginsViewFromList()
 {
-	wchar_t nppFullPathName[MAX_PATH]{};
-	GetModuleFileName(NULL, nppFullPathName, MAX_PATH);
-
-	Version nppVer;
-	nppVer.setVersionFrom(nppFullPathName);
+	Version nppVer = Version::getNppVersion();
 
 	for (const auto& i : _availableList._list)
 	{
@@ -789,11 +785,7 @@ bool PluginsAdminDlg::initAvailablePluginsViewFromList()
 
 bool PluginsAdminDlg::initIncompatiblePluginList()
 {
-	wchar_t nppFullPathName[MAX_PATH]{};
-	GetModuleFileName(NULL, nppFullPathName, MAX_PATH);
-
-	Version nppVer;
-	nppVer.setVersionFrom(nppFullPathName);
+	Version nppVer = Version::getNppVersion();
 
 	for (const auto& i : _incompatibleList._list)
 	{

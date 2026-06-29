@@ -403,6 +403,7 @@ private:
 	}
 
 	void doNotify(int mask);
+	void writeNetworkIssueLog(const char* msg) const;
 
 	Buffer(const Buffer&) = delete;
 	Buffer& operator = (const Buffer&) = delete;
