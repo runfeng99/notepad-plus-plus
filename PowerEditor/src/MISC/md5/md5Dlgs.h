@@ -16,12 +16,16 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include "StaticDialog.h"
 
 enum hashType {hash_md5 = 16, hash_sha1 = 20, hash_sha256 = 32, hash_sha512 = 64};
 
 #define HASH_MAX_LENGTH hash_sha512
 #define HASH_STR_MAX_LENGTH (hash_sha512 * 2 + 1)
+
+bool computeHash(hashType ht, const uint8_t* data, size_t dataLen, uint8_t* hash);
 
 class HashFromFilesDlg : public StaticDialog
 {

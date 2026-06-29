@@ -2066,6 +2066,15 @@ bool Version::isCompatibleTo(const Version& from, const Version& to) const
 	return false;
 }
 
+Version Version::getNppVersion()
+{
+	wchar_t nppFullPathName[MAX_PATH]{};
+	::GetModuleFileName(NULL, nppFullPathName, MAX_PATH);
+	Version ver;
+	ver.setVersionFrom(nppFullPathName);
+	return ver;
+}
+
 static constexpr DWORD DEFAULT_MILLISEC = 3000;
 
 //----------------------------------------------------
@@ -2489,4 +2498,39 @@ HRESULT openInExplorerAndSelect(const wchar_t* path)
         ::CoTaskMemFree(pidl);
     }
     return hr;
+}
+
+bool launchNppAsAdmin(HWND hwnd, const wchar_t* args)
+{
+	wchar_t nppFullPath[MAX_PATH]{};
+	::GetModuleFileName(NULL, nppFullPath, MAX_PATH);
+
+	size_t shellExecRes = (size_t)::ShellExecute(hwnd, L"runas", nppFullPath, args, L".", SW_SHOW);
+	return shellExecRes > 32;
+}
+
+const wchar_t* getPowerShellPath()
+{
+	static wchar_t psPath[512] = { L'\0' };
+	if (psPath[0] == L'\0')
+	{
+		const wchar_t* subkey = L"SOFTWARE\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell";
+		const wchar_t* valueName = L"Path";
+		HKEY hKey = nullptr;
+
+		LONG status = ::RegOpenKeyExW(HKEY_LOCAL_MACHINE, subkey, 0, KEY_READ, &hKey);
+		if (status != ERROR_SUCCESS)
+			return nullptr;
+
+		DWORD bufSize = sizeof(psPath);
+		status = ::RegGetValueW(hKey, nullptr, valueName, RRF_RT_REG_SZ, nullptr, psPath, &bufSize);
+		::RegCloseKey(hKey);
+
+		if (status != ERROR_SUCCESS)
+		{
+			psPath[0] = L'\0';
+			return nullptr;
+		}
+	}
+	return psPath;
 }

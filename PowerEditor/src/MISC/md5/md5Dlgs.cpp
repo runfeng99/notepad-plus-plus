@@ -43,6 +43,27 @@
 
 static LRESULT CALLBACK TextEditSelectAllProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData);
 
+bool computeHash(hashType ht, const uint8_t* data, size_t dataLen, uint8_t* hash)
+{
+	switch (ht)
+	{
+		case hash_sha1:
+			calc_sha1(hash, data, dataLen);
+			return true;
+
+		case hash_sha256:
+			calc_sha_256(hash, data, dataLen);
+			return true;
+
+		case hash_sha512:
+			calc_sha_512(hash, data, dataLen);
+			return true;
+
+		default:
+			return false;
+	}
+}
+
 intptr_t CALLBACK HashFromFilesDlg::run_dlgProc(UINT message, WPARAM wParam, LPARAM lParam)
 {
 	switch (message) 
@@ -166,30 +187,8 @@ intptr_t CALLBACK HashFromFilesDlg::run_dlgProc(UINT message, WPARAM wParam, LPA
 								uint8_t hash[HASH_MAX_LENGTH]{};
 								wchar_t hashStr[HASH_STR_MAX_LENGTH]{};
 
-								switch (_ht)
-								{
-									case hash_sha1:
-									{
-										calc_sha1(hash, reinterpret_cast<const uint8_t*>(content.c_str()), content.length());
-									}
-									break;
-
-									case hash_sha256:
-									{
-										calc_sha_256(hash, reinterpret_cast<const uint8_t*>(content.c_str()), content.length());
-									}
-									break;
-
-									case hash_sha512:
-									{
-										calc_sha_512(hash, reinterpret_cast<const uint8_t*>(content.c_str()), content.length());
-									}
-									break;
-
-									default:
-										return FALSE;
-
-								}
+								if (!computeHash(_ht, reinterpret_cast<const uint8_t*>(content.c_str()), content.length(), hash))
+									return FALSE;
 
 								for (int i = 0; i < _ht; i++)
 									wsprintf(hashStr + i * 2, L"%02x", hash[i]);
@@ -369,29 +368,10 @@ void HashFromTextDlg::generateHash()
 			uint8_t hash[HASH_MAX_LENGTH]{};
 			wchar_t hashStr[HASH_STR_MAX_LENGTH]{};
 
-			switch (_ht)
+			if (!computeHash(_ht, reinterpret_cast<const uint8_t*>(newText), strlen(newText), hash))
 			{
-				case hash_sha1:
-				{
-					calc_sha1(hash, reinterpret_cast<const uint8_t*>(newText), strlen(newText));
-				}
-				break;
-
-				case hash_sha256:
-				{
-					calc_sha_256(hash, reinterpret_cast<const uint8_t*>(newText), strlen(newText));
-				}
-				break;
-
-				case hash_sha512:
-				{
-					calc_sha_512(hash, reinterpret_cast<const uint8_t*>(newText), strlen(newText));
-				}
-				break;
-
-				default:
-					delete[] text;
-					return;
+				delete[] text;
+				return;
 			}
 
 			for (int i = 0; i < _ht; i++)
@@ -454,29 +434,10 @@ void HashFromTextDlg::generateHashPerLine()
 						uint8_t hash[HASH_MAX_LENGTH]{};
 						char hashStr[HASH_STR_MAX_LENGTH]{};
 
-						switch (_ht)
+						if (!computeHash(_ht, reinterpret_cast<const uint8_t*>(newText), strlen(newText), hash))
 						{
-							case hash_sha1:
-							{
-								calc_sha1(hash, reinterpret_cast<const uint8_t*>(newText), strlen(newText));
-							}
-							break;
-
-							case hash_sha256:
-							{
-								calc_sha_256(hash, reinterpret_cast<const uint8_t*>(newText), strlen(newText));
-							}
-							break;
-
-							case hash_sha512:
-							{
-								calc_sha_512(hash, reinterpret_cast<const uint8_t*>(newText), strlen(newText));
-							}
-							break;
-
-							default:
-								delete[] text;
-								return;
+							delete[] text;
+							return;
 						}
 
 						for (int i = 0; i < _ht; i++)

@@ -199,6 +199,8 @@ int nbDigitsFromNbLines(size_t nbLines);
 std::wstring getDateTimeStrFrom(const std::wstring& dateTimeFormat, const SYSTEMTIME& st);
 
 HFONT createFont(const wchar_t* fontName, int fontSize, bool isBold, HWND hDestParent);
+const wchar_t* getPowerShellPath();
+bool launchNppAsAdmin(HWND hwnd, const wchar_t* args);
 bool removeReadOnlyFlagFromFileAttributes(const wchar_t* fileFullPath);
 bool toggleReadOnlyFlagFromFileAttributes(const wchar_t* fileFullPath, bool& isChangedToReadOnly);
 
@@ -254,6 +256,8 @@ public:
 	}
 
 	bool isCompatibleTo(const Version& from, const Version& to) const;
+
+	static Version getNppVersion();
 
 private:
 	unsigned long _major = 0;

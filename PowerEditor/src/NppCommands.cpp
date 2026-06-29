@@ -217,24 +217,8 @@ void Notepad_plus::command(int id)
 
 		case IDM_FILE_OPEN_POWERSHELL:
 		{
-			static wchar_t psPath[512] = {L'\0'};
-			if (psPath[0] == L'\0')
-			{
-				const wchar_t* subkey = L"SOFTWARE\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell";
-				const wchar_t* valueName = L"Path";
-				HKEY hKey = nullptr;
-
-				LONG status = ::RegOpenKeyExW(HKEY_LOCAL_MACHINE, subkey, 0, KEY_READ, &hKey);
-
-				if (status != ERROR_SUCCESS) return; // key not found
-
-				DWORD bufSize = sizeof(psPath);
-
-				status = ::RegGetValueW(hKey, nullptr, valueName, RRF_RT_REG_SZ, nullptr, psPath, &bufSize);
-				::RegCloseKey(hKey);
-
-				if (status != ERROR_SUCCESS) return; // value not found
-			}
+			const wchar_t* psPath = getPowerShellPath();
+			if (!psPath) return;
 			Command powerShell(psPath);
 			powerShell.run(_pPublicInterface->getHSelf(), L"$(CURRENT_DIRECTORY)");
 		}
@@ -3653,36 +3637,20 @@ void Notepad_plus::command(int id)
 
 					uint8_t hash[HASH_MAX_LENGTH] {};
 					wchar_t hashStr[HASH_STR_MAX_LENGTH] {};
-					int hashLen = 0;
+					hashType ht = hash_sha256;
 
-					switch (id)
+					if (id == IDM_TOOL_SHA1_GENERATEINTOCLIPBOARD)
+						ht = hash_sha1;
+					else if (id == IDM_TOOL_SHA512_GENERATEINTOCLIPBOARD)
+						ht = hash_sha512;
+
+					if (!computeHash(ht, reinterpret_cast<const uint8_t*>(selectedStr), strlen(selectedStr), hash))
 					{
-						case IDM_TOOL_SHA1_GENERATEINTOCLIPBOARD:
-						{
-							calc_sha1(hash, reinterpret_cast<const uint8_t*>(selectedStr), strlen(selectedStr));
-							hashLen = hash_sha1;
-						}
-						break;
-
-						case IDM_TOOL_SHA256_GENERATEINTOCLIPBOARD:
-						{
-							calc_sha_256(hash, reinterpret_cast<const uint8_t*>(selectedStr), strlen(selectedStr));
-							hashLen = hash_sha256;
-						}
-						break;
-						
-						case IDM_TOOL_SHA512_GENERATEINTOCLIPBOARD:
-						{
-							calc_sha_512(hash, reinterpret_cast<const uint8_t*>(selectedStr), strlen(selectedStr));
-							hashLen = hash_sha512;
-						}
-						break;
-
-						default:
-							delete[] selectedStr;
-							return;
+						delete[] selectedStr;
+						return;
 					}
-					for (int i = 0; i < hashLen; i++)
+
+					for (int i = 0; i < ht; i++)
 						wsprintf(hashStr + i * 2, L"%02x", hash[i]);
 
 					str2Clipboard(hashStr, _pPublicInterface->getHSelf());

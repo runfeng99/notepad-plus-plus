@@ -175,10 +175,6 @@ void Buffer::updateTimeStamp()
 			NppParameters& nppParam = NppParameters::getInstance();
 			if (nppParam.doNppLogNetworkDriveIssue())
 			{
-				wstring issueFn = nppLogNetworkDriveIssue;
-				issueFn += L".log";
-				wstring nppIssueLog = nppParam.getUserPath();
-				pathAppend(nppIssueLog, issueFn);
 				std::string msg = wstring2string(_fullPathName, CP_UTF8);
 				msg += "  in Buffer::updateTimeStamp(), getFileAttributesExWithTimeout returned ";
 				if (bGetFileAttributesExSucceeded)
@@ -198,7 +194,7 @@ void Buffer::updateTimeStamp()
 					else
 						msg += "dwFileAttributes has the FILE_ATTRIBUTE_DIRECTORY flag set!";
 				}
-				writeLog(nppIssueLog.c_str(), msg.c_str());
+				writeNetworkIssueLog(msg.c_str());
 			}
 		}
 
@@ -233,13 +229,9 @@ void Buffer::updateTimeStamp()
 
 			if (buf[0] != '\0')
 			{
-				wstring issueFn = nppLogNetworkDriveIssue;
-				issueFn += L".log";
-				wstring nppIssueLog = nppParam.getUserPath();
-				pathAppend(nppIssueLog, issueFn);
 				std::string msg = wstring2string(_fullPathName, CP_UTF8);
 				msg += buf;
-				writeLog(nppIssueLog.c_str(), msg.c_str());
+				writeNetworkIssueLog(msg.c_str());
 			}
 		}
 
@@ -432,10 +424,6 @@ bool Buffer::checkFileState() // returns true if the status has been changed (it
 
 	if (!fileExists && nppParam.doNppLogNetworkDriveIssue())
 	{
-		wstring issueFn = nppLogNetworkDriveIssue;
-		issueFn += L".log";
-		wstring nppIssueLog = nppParam.getUserPath();
-		pathAppend(nppIssueLog, issueFn);
 		std::string msg = wstring2string(_fullPathName, CP_UTF8);
 		msg += "  in Buffer::checkFileState(), getFileAttributesExWithTimeout returned ";
 		if (bGetFileAttributesExSucceeded)
@@ -459,7 +447,7 @@ bool Buffer::checkFileState() // returns true if the status has been changed (it
 			else
 				msg += "dwFileAttributes has the FILE_ATTRIBUTE_DIRECTORY flag set!";
 		}
-		writeLog(nppIssueLog.c_str(), msg.c_str());
+		writeNetworkIssueLog(msg.c_str());
 	}
 
 	bool isOK = false;
@@ -530,13 +518,9 @@ bool Buffer::checkFileState() // returns true if the status has been changed (it
 
 				if (buf[0] != '\0')
 				{
-					wstring issueFn = nppLogNetworkDriveIssue;
-					issueFn += L".log";
-					wstring nppIssueLog = nppParam.getUserPath();
-					pathAppend(nppIssueLog, issueFn);
 					std::string msg = wstring2string(_fullPathName, CP_UTF8);
 					msg += buf;
-					writeLog(nppIssueLog.c_str(), msg.c_str());
+					writeNetworkIssueLog(msg.c_str());
 				}
 			}
 
@@ -2259,4 +2243,14 @@ void FileManager::removeHotSpot(Buffer* buffer) const
 	_pscratchTilla->execute(SCI_INDICATORCLEARRANGE, 0, docLen);
 
 	_pscratchTilla->execute(SCI_SETDOCPOINTER, 0, curDoc);
+}
+
+void Buffer::writeNetworkIssueLog(const char* msg) const
+{
+	NppParameters& nppParam = NppParameters::getInstance();
+	wstring issueFn = nppLogNetworkDriveIssue;
+	issueFn += L".log";
+	wstring nppIssueLog = nppParam.getUserPath();
+	pathAppend(nppIssueLog, issueFn);
+	writeLog(nppIssueLog.c_str(), msg);
 }
