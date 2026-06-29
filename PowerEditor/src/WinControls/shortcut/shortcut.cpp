@@ -1478,7 +1478,7 @@ CommandShortcut& CommandShortcut::operator = (const Shortcut& sct)
 {
 	if (this != &sct)
 	{
-		strcpy(this->_name, sct.getName());
+		setName(sct.getMenuName(), sct.getName());
 		this->_keyCombo = sct.getKeyCombo();
 	}
 	return *this;
