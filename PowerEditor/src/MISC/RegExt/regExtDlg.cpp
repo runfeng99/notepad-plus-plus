@@ -326,9 +326,10 @@ void RegExtDlg::getRegisteredExts()
 			wchar_t valData[extNameLen] = { '\0' };
 			DWORD valDataLen = extNameLen * sizeof(wchar_t);
 			DWORD valType = 0;
-			HKEY hKey2Check;
+			HKEY hKey2Check = nullptr;
 			extNameActualLen = extNameLen;
-			::RegOpenKeyEx(HKEY_CLASSES_ROOT, extName, 0, KEY_ALL_ACCESS, &hKey2Check);
+			if (::RegOpenKeyEx(HKEY_CLASSES_ROOT, extName, 0, KEY_ALL_ACCESS, &hKey2Check) != ERROR_SUCCESS)
+				continue;
 			::RegQueryValueEx(hKey2Check, L"", nullptr, &valType, reinterpret_cast<LPBYTE>(valData), &valDataLen);
 
 			if ((valType == REG_SZ) && (!lstrcmp(valData, nppName)))
@@ -374,8 +375,9 @@ void RegExtDlg::addExt(wchar_t *ext)
 
 bool RegExtDlg::deleteExts(const wchar_t *ext2Delete)
 {
-	HKEY hKey;
-	::RegOpenKeyEx(HKEY_CLASSES_ROOT, ext2Delete, 0, KEY_ALL_ACCESS, &hKey);
+	HKEY hKey = nullptr;
+	if (::RegOpenKeyEx(HKEY_CLASSES_ROOT, ext2Delete, 0, KEY_ALL_ACCESS, &hKey) != ERROR_SUCCESS)
+		return false;
 
 	int nbValue = getNbSubValue(hKey);
 	int nbSubkey = getNbSubKey(hKey);
@@ -402,6 +404,8 @@ bool RegExtDlg::deleteExts(const wchar_t *ext2Delete)
 			::RegDeleteValue(hKey, nullptr);
 	}
 
+	::RegCloseKey(hKey);
+
 	return true;
 }
 
@@ -422,9 +426,11 @@ void RegExtDlg::writeNppPath()
 		//if (dwDisp == REG_CREATED_NEW_KEY)
 		{
 			// Write the value for new document
-			::RegOpenKeyEx(HKEY_CLASSES_ROOT, nppName, 0, KEY_ALL_ACCESS, &hRootKey);
-			::RegSetValueEx(hRootKey, nullptr, 0, REG_SZ, (LPBYTE)nppDoc, static_cast<DWORD>((lstrlen(nppDoc) + 1) * sizeof(wchar_t)));
-			RegCloseKey(hRootKey);
+			if (::RegOpenKeyEx(HKEY_CLASSES_ROOT, nppName, 0, KEY_ALL_ACCESS, &hRootKey) == ERROR_SUCCESS)
+			{
+				::RegSetValueEx(hRootKey, nullptr, 0, REG_SZ, (LPBYTE)nppDoc, static_cast<DWORD>((lstrlen(nppDoc) + 1) * sizeof(wchar_t)));
+				RegCloseKey(hRootKey);
+			}
 
 			wchar_t nppPath[MAX_PATH] = { '\0' };
 			::GetModuleFileName(_hInst, nppPath, MAX_PATH);

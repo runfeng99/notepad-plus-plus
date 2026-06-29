@@ -2505,15 +2505,16 @@ void Notepad_plus::command(int id)
 				HKEY hKey2Check = nullptr;
 				wstring appEntry = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\";
 				appEntry += appPathsEntryName;
-				::RegOpenKeyEx(HKEY_LOCAL_MACHINE, appEntry.c_str(), 0, KEY_READ, &hKey2Check);
-				::RegQueryValueEx(hKey2Check, L"", nullptr, &valType, reinterpret_cast<LPBYTE>(valData), &valDataLen);
+				bool regKeyOpened = (::RegOpenKeyEx(HKEY_LOCAL_MACHINE, appEntry.c_str(), 0, KEY_READ, &hKey2Check) == ERROR_SUCCESS);
+				if (regKeyOpened)
+					::RegQueryValueEx(hKey2Check, L"", nullptr, &valType, reinterpret_cast<LPBYTE>(valData), &valDataLen);
 
 
 				wstring fullCurrentPath = L"\"";
 				fullCurrentPath += currentBuf->getFullPathName();
 				fullCurrentPath += L"\"";
 
-				if (hKey2Check && valData[0] != '\0')
+				if (regKeyOpened && valData[0] != '\0')
 				{
 					::ShellExecute(NULL, L"open", valData, fullCurrentPath.c_str(), NULL, SW_SHOWNORMAL);
 				}
@@ -2536,7 +2537,8 @@ void Notepad_plus::command(int id)
 						L"View Current File in Browser",
 						MB_OK);
 				}
-				::RegCloseKey(hKey2Check);
+				if (regKeyOpened)
+					::RegCloseKey(hKey2Check);
 			}
 		}
 		break;
