@@ -1653,14 +1653,27 @@ void FolderUpdater::startWatcher()
 {
 	// no thread yet, create a event with non-signaled, to block all threads
 	_EventHandle = ::CreateEvent(nullptr, TRUE, FALSE, nullptr);
+	if (!_EventHandle)
+		return;
+
 	_watchThreadHandle = ::CreateThread(NULL, 0, watching, this, 0, NULL);
+	if (!_watchThreadHandle)
+	{
+		::CloseHandle(_EventHandle);
+		_EventHandle = nullptr;
+	}
 }
 
 void FolderUpdater::stopWatcher()
 {
-	::SetEvent(_EventHandle);
-	::CloseHandle(_watchThreadHandle);
-	::CloseHandle(_EventHandle);
+	if (_EventHandle)
+		::SetEvent(_EventHandle);
+	if (_watchThreadHandle)
+		::CloseHandle(_watchThreadHandle);
+	if (_EventHandle)
+		::CloseHandle(_EventHandle);
+	_watchThreadHandle = nullptr;
+	_EventHandle = nullptr;
 }
 
 DWORD WINAPI FolderUpdater::watching(void *params)

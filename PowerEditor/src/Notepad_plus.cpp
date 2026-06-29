@@ -8215,6 +8215,8 @@ DWORD WINAPI Notepad_plus::threadTextPlayer(void *params)
 				ReleaseMutex(mutex);
 
 				HANDLE hThread = ::CreateThread(NULL, 0, threadTextTroller, &trollerParams, 0, NULL);
+				if (!hThread)
+					break;
 
 				int sleepTime = 1000 / x * y;
 				::Sleep(sleepTime);
@@ -9016,6 +9018,8 @@ void Notepad_plus::createMonitoringThread(Buffer* pBuf)
 	HANDLE hThread = ::CreateThread(NULL, 0, monitorFileOnChange, (void *)monitorInfo, 0, NULL); // will be deallocated while quitting thread
 	if (hThread != nullptr)
 		::CloseHandle(hThread);
+	else
+		delete monitorInfo;
 }
 
 // Fill names into the shortcut list.

@@ -188,20 +188,21 @@ void writeLog(const wchar_t* logFileName, const char* log2write)
 	{
 		LARGE_INTEGER offset{};
 		offset.QuadPart = 0;
-		::SetFilePointerEx(hFile, offset, NULL, FILE_END);
+		if (::SetFilePointerEx(hFile, offset, NULL, FILE_END))
+		{
+			SYSTEMTIME currentTime = {};
+			::GetLocalTime(&currentTime);
+			wstring dateTimeStrW = getDateTimeStrFrom(L"yyyy-MM-dd HH:mm:ss", currentTime);
+			string log2writeStr = wstring2string(dateTimeStrW, CP_UTF8);
+			log2writeStr += "  ";
+			log2writeStr += log2write;
+			log2writeStr += "\n";
 
-		SYSTEMTIME currentTime = {};
-		::GetLocalTime(&currentTime);
-		wstring dateTimeStrW = getDateTimeStrFrom(L"yyyy-MM-dd HH:mm:ss", currentTime);
-		string log2writeStr = wstring2string(dateTimeStrW, CP_UTF8);
-		log2writeStr += "  ";
-		log2writeStr += log2write;
-		log2writeStr += "\n";
+			DWORD bytes_written = 0;
+			::WriteFile(hFile, log2writeStr.c_str(), static_cast<DWORD>(log2writeStr.length()), &bytes_written, NULL);
 
-		DWORD bytes_written = 0;
-		::WriteFile(hFile, log2writeStr.c_str(), static_cast<DWORD>(log2writeStr.length()), &bytes_written, NULL);
-
-		::FlushFileBuffers(hFile);
+			::FlushFileBuffers(hFile);
+		}
 		::CloseHandle(hFile);
 	}
 }
